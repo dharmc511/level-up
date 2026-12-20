@@ -24,6 +24,25 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Prepare Firebase config & Debug Keystore
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          elif [ ! -f app/google-services.json ]; then
+            mkdir -p app/src/main/res/values
+            cat << 'EOF' > app/src/main/res/values/ci_fallback_strings.xml
+          <resources>
+              <string name="default_web_client_id" translatable="false">dummy-client-id</string>
+          </resources>
+          EOF
+          fi
+
+          if [ ! -f debug.keystore ]; then
+            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Build Debug APK
         run: |
           if [ -f ./gradlew ]; then
