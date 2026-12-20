@@ -48,6 +48,9 @@ jobs:
             keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+          echo "=== FIREBASE SHA FINGERPRINTS (Add these to Firebase Console) ==="
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:"
+
       - name: Build Debug APK
         run: |
           sed -i '/foojay-resolver-convention/d' settings.gradle.kts
@@ -57,15 +60,16 @@ jobs:
           else
             gradle assembleDebug
           fi
+          cp app/build/outputs/apk/debug/*.apk Level-Up-v1.0.apk
 
       - name: Upload APK to Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: level-up-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: Level-Up-v1.0.apk
 
       - name: Attach APK to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0
-          files: app/build/outputs/apk/debug/*.apk
+          files: Level-Up-v1.0.apk
