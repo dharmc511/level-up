@@ -24,6 +24,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
       - name: Prepare Firebase config & Debug Keystore
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -45,18 +50,10 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          sed -i '/foojay-resolver-convention/d' settings.gradle.kts
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
             ./gradlew assembleDebug
-          elif [ -f gradle/wrapper/gradle-wrapper.properties ]; then
-            VER=$(grep -oP 'gradle-\K[0-9.]+' gradle/wrapper/gradle-wrapper.properties | head -n1)
-            if [ -n "$VER" ]; then
-              gradle wrapper --gradle-version "$VER"
-              chmod +x ./gradlew
-              ./gradlew assembleDebug
-            else
-              gradle assembleDebug
-            fi
           else
             gradle assembleDebug
           fi
