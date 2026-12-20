@@ -65,9 +65,6 @@ npm run dev
 
 Open the local URL shown in your terminal to explore the app.
 
-## 📸 App Preview
-
-_Add your application screenshots here._
 
 ## 🗺️ Future Improvements
 
