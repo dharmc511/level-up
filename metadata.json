@@ -1,0 +1,6 @@
+{
+  "name": "Level Up",
+  "description": "Personal growth app for daily missions, XP leveling, habit tracking, progress analytics, and reflection journaling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User personal growth profile storing lifetime XP and active rollover date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the dashboard header."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Lifetime accumulated XP across all completed missions."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "description": "Most recent local ISO date string (YYYY-MM-DD) processed for daily rollover."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "totalXp", "lastActiveDate", "createdAt", "updatedAt"]
+    },
+    "MissionTask": {
+      "title": "MissionTask",
+      "description": "A daily personal growth mission task belonging to a specific date and category.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Local ISO date string (YYYY-MM-DD) this mission belongs to."
+        },
+        "title": {
+          "type": "string",
+          "description": "Mission title entered by the user."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Career", "Discipline", "Fitness", "Finance", "Learning", "Confidence", "Time Management", "Personal"],
+          "description": "Growth category for the mission."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "XP reward earned when completing this mission (1 to 500)."
+        },
+        "done": {
+          "type": "boolean",
+          "description": "Whether the mission has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["date", "title", "category", "xp", "done", "createdAt", "updatedAt"]
+    },
+    "DailyHabit": {
+      "title": "DailyHabit",
+      "description": "A recurring daily habit tracked via lastCompletedDate.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the daily habit."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Career", "Discipline", "Fitness", "Finance", "Learning", "Confidence", "Time Management", "Personal"],
+          "description": "Growth area associated with the habit."
+        },
+        "lastCompletedDate": {
+          "type": "string",
+          "description": "Local ISO date string (YYYY-MM-DD) when the habit was last checked off, or empty string."
+        },
+        "streakCount": {
+          "type": "integer",
+          "description": "Current habit streak count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["name", "category", "lastCompletedDate", "streakCount", "createdAt", "updatedAt"]
+    },
+    "DailyHistory": {
+      "title": "DailyHistory",
+      "description": "Snapshot of daily mission completion score and XP earned for a specific date.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Local ISO date string (YYYY-MM-DD) matching document ID."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Completion percentage score (0 to 100)."
+        },
+        "completed": {
+          "type": "integer",
+          "description": "Number of completed missions."
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total number of missions for that day."
+        },
+        "xpEarned": {
+          "type": "integer",
+          "description": "Total XP earned from completed missions on that day."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["date", "score", "completed", "total", "xpEarned", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Daily reflection journal entry for a specific date.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Local ISO date string (YYYY-MM-DD) matching document ID."
+        },
+        "achieved": {
+          "type": "string",
+          "description": "Reflection on what was achieved today."
+        },
+        "improve": {
+          "type": "string",
+          "description": "Reflection on what could have been done better."
+        },
+        "tomorrow": {
+          "type": "string",
+          "description": "Top priority for tomorrow."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["date", "achieved", "improve", "tomorrow", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user growth profile holding lifetime XP and rollover date."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/MissionTask" },
+      "description": "Per-user daily mission tasks."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/DailyHabit" },
+      "description": "Per-user daily habits."
+    },
+    "/users/{userId}/history/{dateId}": {
+      "schema": { "$ref": "#/entities/DailyHistory" },
+      "description": "Per-user daily mission performance history."
+    },
+    "/users/{userId}/journals/{dateId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Per-user daily reflection journal entries."
+    }
+  }
+}

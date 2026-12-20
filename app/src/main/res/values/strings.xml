@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Level Up</string>
+    <string name="brand_tagline">PERSONAL GROWTH</string>
+    <string name="auth_eyebrow">YOUR NEXT CHAPTER STARTS NOW</string>
+    <string name="auth_headline">Become 1% better\nevery single day.</string>
+    <string name="auth_subtitle">Build discipline through daily missions, consistent habits, XP leveling, and evening reflection — synced across all your devices.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_tasks">Missions</string>
+    <string name="nav_habits">Habits</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_journal">Journal</string>
+    <string name="hero_eyebrow">YOUR NEXT CHAPTER STARTS NOW</string>
+    <string name="hero_title">Become 1% better\nevery single day.</string>
+    <string name="hero_subtitle">Stop waiting for motivation. Build discipline through action.</string>
+    <string name="hero_cta">View today\'s missions</string>
+    <string name="add_task">Add Task</string>
+    <string name="new_mission">New Mission</string>
+    <string name="add_habit">Add Habit</string>
+    <string name="save_reflection">Save reflection</string>
+    <string name="motto_footer">Progress over perfection.</string>
+    <string name="cd_hero_banner">Ascending personal growth trajectories</string>
+    <string name="cd_auth_illustration">Stepped pillars leading to a glowing lime crest</string>
+    <string name="cd_sign_out">Sign out of your account</string>
+    <string name="cd_add_mission">Create a new mission</string>
+    <string name="cd_edit_mission">Edit mission</string>
+    <string name="cd_delete_mission">Delete mission</string>
+    <string name="cd_complete_mission">Toggle mission completion</string>
+    <string name="cd_add_habit">Create a new daily habit</string>
+    <string name="cd_delete_habit">Delete habit</string>
+    <string name="cd_toggle_habit">Toggle habit completion</string>
+</resources>

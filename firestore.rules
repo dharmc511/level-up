@@ -1,0 +1,214 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateString(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalDateString(d) {
+      return d is string && (d.size() == 0 || (d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in [
+        'Career',
+        'Discipline',
+        'Fitness',
+        'Finance',
+        'Learning',
+        'Confidence',
+        'Time Management',
+        'Personal'
+      ];
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'totalXp', 'lastActiveDate', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'displayName', 'totalXp', 'lastActiveDate', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 100000000 &&
+        isValidDateString(data.lastActiveDate) &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMissionTask(data) {
+      return data.keys().hasAll(['date', 'title', 'category', 'xp', 'done', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'title', 'category', 'xp', 'done', 'createdAt', 'updatedAt']) &&
+        isValidDateString(data.date) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        isValidCategory(data.category) &&
+        data.xp is int && data.xp >= 1 && data.xp <= 500 &&
+        data.done is bool &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyHabit(data) {
+      return data.keys().hasAll(['name', 'category', 'lastCompletedDate', 'streakCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'category', 'lastCompletedDate', 'streakCount', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        isValidCategory(data.category) &&
+        isValidOptionalDateString(data.lastCompletedDate) &&
+        data.streakCount is int && data.streakCount >= 0 && data.streakCount <= 100000 &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyHistory(data, dateId) {
+      return data.keys().hasAll(['date', 'score', 'completed', 'total', 'xpEarned', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'score', 'completed', 'total', 'xpEarned', 'createdAt', 'updatedAt']) &&
+        isValidDateString(data.date) && data.date == dateId &&
+        data.score is int && data.score >= 0 && data.score <= 100 &&
+        data.completed is int && data.completed >= 0 && data.completed <= 1000 &&
+        data.total is int && data.total >= 0 && data.total <= 1000 &&
+        data.completed <= data.total &&
+        data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 500000 &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidJournalEntry(data, dateId) {
+      return data.keys().hasAll(['date', 'achieved', 'improve', 'tomorrow', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'achieved', 'improve', 'tomorrow', 'createdAt', 'updatedAt']) &&
+        isValidDateString(data.date) && data.date == dateId &&
+        data.achieved is string && data.achieved.size() <= 2000 &&
+        data.improve is string && data.improve.size() <= 2000 &&
+        data.tomorrow is string && data.tomorrow.size() <= 2000 &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Match Blocks ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        isValidTimestamp(incoming().createdAt);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'totalXp', 'lastActiveDate', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Daily Mission Tasks
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(taskId) &&
+          isValidMissionTask(incoming()) &&
+          isValidTimestamp(incoming().createdAt);
+
+        allow update: if isOwner(userId) &&
+          isValidId(taskId) &&
+          isValidMissionTask(incoming()) &&
+          incoming().date == existing().date &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'xp', 'done', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      // Daily Habits
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(habitId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(habitId) &&
+          isValidDailyHabit(incoming()) &&
+          isValidTimestamp(incoming().createdAt);
+
+        allow update: if isOwner(userId) &&
+          isValidId(habitId) &&
+          isValidDailyHabit(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'lastCompletedDate', 'streakCount', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      // Daily History Snapshots
+      match /history/{dateId} {
+        allow get: if isOwner(userId) && isValidDateString(dateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidDateString(dateId) &&
+          isValidDailyHistory(incoming(), dateId) &&
+          isValidTimestamp(incoming().createdAt);
+
+        allow update: if isOwner(userId) &&
+          isValidDateString(dateId) &&
+          isValidDailyHistory(incoming(), dateId) &&
+          incoming().date == existing().date &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['score', 'completed', 'total', 'xpEarned', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidDateString(dateId);
+      }
+
+      // Daily Reflection Journals
+      match /journals/{dateId} {
+        allow get: if isOwner(userId) && isValidDateString(dateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidDateString(dateId) &&
+          isValidJournalEntry(incoming(), dateId) &&
+          isValidTimestamp(incoming().createdAt);
+
+        allow update: if isOwner(userId) &&
+          isValidDateString(dateId) &&
+          isValidJournalEntry(incoming(), dateId) &&
+          incoming().date == existing().date &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['achieved', 'improve', 'tomorrow', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidDateString(dateId);
+      }
+    }
+  }
+}
